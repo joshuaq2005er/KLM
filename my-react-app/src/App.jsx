@@ -4,7 +4,23 @@ import './App.css'
 const DISCORD_INVITE = 'https://discord.com/'
 const REQUIRED_ADMIN_ROLE = '1500117816798613715'
 const DISCORD_OAUTH_CLIENT_ID = import.meta.env.VITE_DISCORD_CLIENT_ID
-const DISCORD_REDIRECT_URI = import.meta.env.VITE_DISCORD_REDIRECT_URI || window.location.origin
+const DEFAULT_DISCORD_REDIRECT_PATH = '/auth/discord/callback'
+
+function getDiscordRedirectUri() {
+  const configured = import.meta.env.VITE_DISCORD_REDIRECT_URI
+  const invalidConfigured = !configured || configured.includes('YOUR_')
+  if (invalidConfigured) {
+    return `${window.location.origin}${DEFAULT_DISCORD_REDIRECT_PATH}`
+  }
+
+  try {
+    return new URL(configured).toString()
+  } catch {
+    return `${window.location.origin}${DEFAULT_DISCORD_REDIRECT_PATH}`
+  }
+}
+
+const DISCORD_REDIRECT_URI = getDiscordRedirectUri()
 const DISCORD_OAUTH_SCOPES = 'identify'
 const DISCORD_OAUTH_RESPONSE_TYPE = 'code'
 const DISCORD_OAUTH_PROMPT = 'consent'
